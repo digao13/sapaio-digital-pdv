@@ -1,0 +1,82 @@
+﻿<Window x:Class="SapaioDigital.App.Views.CadastroClienteRapidoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cadastro Rápido de Cliente"
+        Width="480" Height="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BgMainBrush}"
+        Foreground="{DynamicResource TextMainBrush}">
+    <Border Margin="16" Background="{DynamicResource BgCardBrush}" CornerRadius="16" Padding="20"
+            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Novo Cliente (Cadastro Rápido)" FontSize="17" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,14"/>
+
+                <TextBlock Text="Nome Completo *" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtNome" Margin="0,0,0,10"/>
+
+                <TextBlock Text="Telefone / WhatsApp *" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtTelefone" Margin="0,0,0,12"/>
+
+                <Border Background="{DynamicResource BgSubtleBrush}" CornerRadius="12" Padding="12"
+                        BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Endereço (CEP automático)" FontWeight="SemiBold" FontSize="12"
+                                   Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,6"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtCep" Grid.Column="0" MaxLength="9" ToolTip="Digite os 8 dígitos do CEP" TextChanged="TxtCep_TextChanged"/>
+                            <Button x:Name="BtnBuscarCep" Grid.Column="2" Content="Buscar CEP" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="BtnBuscarCep_Click"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="85"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Rua / Logradouro" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtRua" TextChanged="CampoEndereco_TextChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Número" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtNumero" TextChanged="CampoEndereco_TextChanged"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="64"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Cidade" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtCidade" TextChanged="CampoEndereco_TextChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="UF" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,3"/>
+                                <TextBox x:Name="TxtUf" MaxLength="2" TextAlignment="Center" TextChanged="CampoEndereco_TextChanged"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Endereço Completo" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,3"/>
+                        <TextBox x:Name="TxtEndereco" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <WrapPanel HorizontalAlignment="Right">
+                    <Button Content="Cancelar" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="BtnCancelar_Click"/>
+                    <Button Content="Salvar Cliente" Style="{StaticResource PrimaryButton}" Click="BtnSalvar_Click"/>
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</Window>

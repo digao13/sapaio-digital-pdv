@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -16,6 +16,8 @@ public partial class OrcamentosView : UserControl
 {
     private Orcamento? _osEditando;
     private readonly ObservableCollection<OrcamentoItem> _itensOs = new();
+    private System.Collections.Generic.List<Cliente> _todosClientes = new();
+    private bool _filtrandoCliente;
 
     public OrcamentosView()
     {
@@ -49,7 +51,47 @@ public partial class OrcamentosView : UserControl
         }
     }
 
-    private void CarregarClientes() => CmbCliente.ItemsSource = DatabaseService.ListarClientes();
+    private void CarregarClientes()
+    {
+        _todosClientes = DatabaseService.ListarClientes();
+        CmbCliente.ItemsSource = _todosClientes;
+    }
+
+    private void CmbCliente_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_filtrandoCliente) return;
+        if (CmbCliente.SelectedItem is Cliente sel && string.Equals(sel.Nome, CmbCliente.Text, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _filtrandoCliente = true;
+        try
+        {
+            string termo = CmbCliente.Text?.Trim() ?? "";
+            var filtrados = string.IsNullOrEmpty(termo)
+                ? _todosClientes
+                : _todosClientes.Where(c => c.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            CmbCliente.ItemsSource = filtrados;
+            if (!string.IsNullOrEmpty(termo) && filtrados.Count > 0)
+                CmbCliente.IsDropDownOpen = true;
+        }
+        finally
+        {
+            _filtrandoCliente = false;
+        }
+    }
+
+    private void BtnNovoClienteRapido_Click(object sender, RoutedEventArgs e)
+    {
+        var win = new CadastroClienteRapidoWindow { Owner = Window.GetWindow(this) };
+        if (win.ShowDialog() == true && win.ClienteCadastrado != null)
+        {
+            CarregarClientes();
+            var criado = _todosClientes.FirstOrDefault(c => c.Nome == win.ClienteCadastrado.Nome && c.TelefoneWhatsApp == win.ClienteCadastrado.TelefoneWhatsApp);
+            if (criado != null)
+                CmbCliente.SelectedItem = criado;
+        }
+    }
     private void CarregarProdutos() => CmbProdutoEstoque.ItemsSource = DatabaseService.ListarProdutos();
     private void CarregarOrcamentos() => GridOrcamentos.ItemsSource = DatabaseService.ListarOrcamentos(null, null, TxtBusca.Text);
 
@@ -261,3 +303,5 @@ public partial class OrcamentosView : UserControl
         }
     }
 }
+
+

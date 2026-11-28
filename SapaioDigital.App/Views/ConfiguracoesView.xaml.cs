@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -420,5 +420,27 @@ public partial class ConfiguracoesView : UserControl
             TxtLojaRua.Text, TxtLojaNumero.Text, _bairroLoja, TxtLojaCidade.Text, TxtLojaUf.Text, TxtLojaCep.Text);
         if (!string.IsNullOrWhiteSpace(montado))
             TxtLojaEndereco.Text = montado;
+    }
+
+    private void BtnLimparBanco_Click(object sender, RoutedEventArgs e)
+    {
+        var resp = MessageBox.Show(
+            "Tem certeza que deseja limpar TODO o banco de dados?\n\nSerão apagados permanentemente: Clientes, Produtos, Estoque, Orçamentos/OS e Vendas.\n\nEssa ação NÃO pode ser desfeita!",
+            "Confirmar Limpeza do Banco de Dados",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+
+        if (resp != MessageBoxResult.Yes) return;
+
+        try
+        {
+            DatabaseService.LimparBancoDados();
+            MessageBox.Show("Banco de dados limpo com sucesso!", "Limpeza Concluída", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Erro ao limpar o banco de dados: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 }

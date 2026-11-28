@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -1059,4 +1059,25 @@ public static class DatabaseService
         }
         return lista;
     }
+
+    public static void LimparBancoDados()
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            DELETE FROM VendaItens;
+            DELETE FROM Vendas;
+            DELETE FROM OrcamentoItens;
+            DELETE FROM Orcamentos;
+            DELETE FROM MovimentacoesEstoque;
+            DELETE FROM Produtos;
+            DELETE FROM Clientes;
+            DELETE FROM sqlite_sequence WHERE name IN ('VendaItens','Vendas','OrcamentoItens','Orcamentos','MovimentacoesEstoque','Produtos','Clientes');
+        ";
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+    }
 }
+

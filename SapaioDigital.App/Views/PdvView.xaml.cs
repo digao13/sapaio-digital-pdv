@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Drawing.Printing;
 using System.IO;
@@ -17,6 +17,8 @@ namespace SapaioDigital.App.Views;
 public partial class PdvView : UserControl
 {
     private readonly ObservableCollection<VendaItem> _carrinho = new();
+    private System.Collections.Generic.List<Cliente> _todosClientes = new();
+    private bool _filtrandoCliente;
 
     public PdvView()
     {
@@ -59,10 +61,46 @@ public partial class PdvView : UserControl
 
     private void CarregarClientes()
     {
-        var clientes = DatabaseService.ListarClientes();
-        clientes.Insert(0, new Cliente { Id = 0, Nome = "Consumidor Final" });
-        CmbCliente.ItemsSource = clientes;
+        _todosClientes = DatabaseService.ListarClientes();
+        _todosClientes.Insert(0, new Cliente { Id = 0, Nome = "Consumidor Final" });
+        CmbCliente.ItemsSource = _todosClientes;
         CmbCliente.SelectedIndex = 0;
+    }
+
+    private void CmbCliente_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_filtrandoCliente) return;
+        if (CmbCliente.SelectedItem is Cliente sel && string.Equals(sel.Nome, CmbCliente.Text, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _filtrandoCliente = true;
+        try
+        {
+            string termo = CmbCliente.Text?.Trim() ?? "";
+            var filtrados = string.IsNullOrEmpty(termo)
+                ? _todosClientes
+                : _todosClientes.Where(c => c.Nome.Contains(termo, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            CmbCliente.ItemsSource = filtrados;
+            if (!string.IsNullOrEmpty(termo) && filtrados.Count > 0)
+                CmbCliente.IsDropDownOpen = true;
+        }
+        finally
+        {
+            _filtrandoCliente = false;
+        }
+    }
+
+    private void BtnNovoClienteRapido_Click(object sender, RoutedEventArgs e)
+    {
+        var win = new CadastroClienteRapidoWindow { Owner = Window.GetWindow(this) };
+        if (win.ShowDialog() == true && win.ClienteCadastrado != null)
+        {
+            CarregarClientes();
+            var criado = _todosClientes.FirstOrDefault(c => c.Nome == win.ClienteCadastrado.Nome && c.TelefoneWhatsApp == win.ClienteCadastrado.TelefoneWhatsApp);
+            if (criado != null)
+                CmbCliente.SelectedItem = criado;
+        }
     }
 
     private void CarregarImpressoras()
@@ -279,3 +317,5 @@ public partial class PdvView : UserControl
         }
     }
 }
+
+
