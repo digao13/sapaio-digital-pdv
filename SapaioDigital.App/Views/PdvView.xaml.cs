@@ -294,7 +294,10 @@ public partial class PdvView : UserControl
                 try
                 {
                     if (CmbPadraoImpressao.SelectedIndex == 1)
-                        PdfVendaService.GerarComprovanteA4Pdf(venda, loja, abrirAposGerar: true);
+                    {
+                        PdfVendaService.GerarComprovanteA4Pdf(venda, loja, abrirAposGerar: false);
+                        PdfVendaService.ImprimirComprovanteA4Direto(venda, loja);
+                    }
                     else
                         CupomNaoFiscalService.ImprimirCupom(venda, loja, CmbImpressora.SelectedItem?.ToString());
                 }
@@ -317,5 +320,8 @@ public partial class PdvView : UserControl
         }
     }
 }
+
+
+
 
 

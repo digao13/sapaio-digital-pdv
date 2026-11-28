@@ -152,4 +152,94 @@ public static class PdfVendaService
 
         return filePath;
     }
+
+    public static void ImprimirComprovanteA4Direto(Venda venda, LojaConfig? loja, string? impressora = null)
+    {
+        using var doc = new System.Drawing.Printing.PrintDocument();
+        if (!string.IsNullOrWhiteSpace(impressora))
+            doc.PrinterSettings.PrinterName = impressora;
+
+        doc.DocumentName = $"Comprovante_Venda_{venda.Id:D5}";
+        doc.PrintController = new System.Drawing.Printing.StandardPrintController();
+
+        doc.PrintPage += (_, e) =>
+        {
+            var g = e.Graphics!;
+            float left = e.MarginBounds.Left;
+            float right = e.MarginBounds.Right;
+            float width = e.MarginBounds.Width;
+            float y = e.MarginBounds.Top;
+
+            using var fTitulo = new System.Drawing.Font("Segoe UI", 16, System.Drawing.FontStyle.Bold);
+            using var fSub = new System.Drawing.Font("Segoe UI", 10, System.Drawing.FontStyle.Regular);
+            using var fBold = new System.Drawing.Font("Segoe UI", 10, System.Drawing.FontStyle.Bold);
+            using var fNormal = new System.Drawing.Font("Segoe UI", 9.5f, System.Drawing.FontStyle.Regular);
+            using var pen = new System.Drawing.Pen(System.Drawing.Color.Gray, 1);
+
+            string nomeLoja = loja?.RazaoSocial ?? "Sampaio Digital";
+            g.DrawString(nomeLoja, fTitulo, System.Drawing.Brushes.Black, left, y);
+            y += 28;
+
+            if (!string.IsNullOrWhiteSpace(loja?.Telefone))
+            {
+                g.DrawString($"Tel / WhatsApp: {loja.Telefone}", fSub, System.Drawing.Brushes.DimGray, left, y);
+                y += 18;
+            }
+            if (!string.IsNullOrWhiteSpace(loja?.Endereco))
+            {
+                g.DrawString(loja.Endereco, fSub, System.Drawing.Brushes.DimGray, left, y);
+                y += 18;
+            }
+
+            y += 6;
+            g.DrawLine(pen, left, y, right, y);
+            y += 12;
+
+            g.DrawString($"COMPROVANTE DE VENDA #{venda.Id:D5}", fBold, System.Drawing.Brushes.Black, left, y);
+            g.DrawString($"Data: {venda.DataHora:dd/MM/yyyy HH:mm}", fNormal, System.Drawing.Brushes.Black, right - 180, y);
+            y += 20;
+
+            string cli = string.IsNullOrWhiteSpace(venda.ClienteNome) ? "Consumidor Final" : venda.ClienteNome;
+            g.DrawString($"Cliente: {cli}", fNormal, System.Drawing.Brushes.Black, left, y);
+            y += 18;
+            g.DrawString($"Pagamento: {venda.FormaPagamento}", fNormal, System.Drawing.Brushes.Black, left, y);
+            y += 22;
+
+            g.DrawLine(pen, left, y, right, y);
+            y += 8;
+
+            g.DrawString("Produto", fBold, System.Drawing.Brushes.Black, left, y);
+            g.DrawString("Qtd", fBold, System.Drawing.Brushes.Black, left + width * 0.58f, y);
+            g.DrawString("Vl. Unit", fBold, System.Drawing.Brushes.Black, left + width * 0.68f, y);
+            g.DrawString("Subtotal", fBold, System.Drawing.Brushes.Black, left + width * 0.84f, y);
+            y += 20;
+            g.DrawLine(pen, left, y, right, y);
+            y += 8;
+
+            foreach (var item in venda.Itens)
+            {
+                g.DrawString(item.ProdutoNome, fNormal, System.Drawing.Brushes.Black,
+                    new System.Drawing.RectangleF(left, y, width * 0.56f, 20));
+                g.DrawString(item.Quantidade.ToString(), fNormal, System.Drawing.Brushes.Black, left + width * 0.58f, y);
+                g.DrawString($"R$ {item.PrecoUnitario:N2}", fNormal, System.Drawing.Brushes.Black, left + width * 0.68f, y);
+                g.DrawString($"R$ {item.Subtotal:N2}", fNormal, System.Drawing.Brushes.Black, left + width * 0.84f, y);
+                y += 20;
+            }
+
+            y += 8;
+            g.DrawLine(pen, left, y, right, y);
+            y += 12;
+
+            g.DrawString($"Subtotal: R$ {venda.Subtotal:N2}", fNormal, System.Drawing.Brushes.Black, left + width * 0.65f, y);
+            y += 18;
+            if (venda.Desconto > 0)
+            {
+                g.DrawString($"Desconto: R$ {venda.Desconto:N2}", fNormal, System.Drawing.Brushes.Black, left + width * 0.65f, y);
+                y += 18;
+            }
+            g.DrawString($"TOTAL: R$ {venda.Total:N2}", fBold, System.Drawing.Brushes.Black, left + width * 0.65f, y);
+        };
+
+        doc.Print();
+    }
 }
